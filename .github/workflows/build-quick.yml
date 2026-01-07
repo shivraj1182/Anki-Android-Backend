@@ -189,11 +189,14 @@ jobs:
             ${{ runner.os }}-rust
 
       - name: Read configured NDK version
-        run: |
-          cargo install toml-cli
-          ANDROID_NDK_VERSION=$(toml get gradle/libs.versions.toml versions.ndk --raw)
-          echo "ANDROID_NDK_VERSION=$ANDROID_NDK_VERSION" >> $GITHUB_ENV
-        shell: bash
+  uses: nick-fields/retry@v3
+  with:
+    timeout_seconds: 15
+    max_attempts: 3
+    command: |
+      cargo install toml-cli
+      ANDROID_NDK_VERSION=$(toml get gradle/libs.versions.toml versions.ndk --raw)
+      echo "ANDROID_NDK_VERSION=$ANDROID_NDK_VERSION" >> $GITHUB_ENV
 
       - name: Install/Set NDK version (Unix)
         if: contains(matrix.os, 'ubuntu') || contains(matrix.os, 'macos')
